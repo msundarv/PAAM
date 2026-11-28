@@ -333,7 +333,8 @@ def display_portfolio_aggregate() -> None:
                 textprops={"fontsize": 8},
             )
             ax.axis("equal")
-            # Send the chart inside the session instead of publishing a media URL.
+
+            # Load the chart inside the session instead of publishing a media URL.
             try:
                 with BytesIO() as image:
                     fig.savefig(image, format="png", dpi=200, bbox_inches="tight")
@@ -711,6 +712,8 @@ def display_fed_watch_result() -> None:
 
 st.set_page_config(page_title="PAAM", layout="wide", page_icon="🤖")
 st.title("PAAM - Personal AI Asset Manager")
+
+# Load environment variables and require user sign-in
 load_dotenv()
 require_sign_in()
 
