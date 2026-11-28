@@ -50,7 +50,7 @@ class AssetNewsGraph:
     def __init__(
         self,
         instructions_yml_file: str = CONFIG_DIR / "instructions.yml",
-        model_name: str = "gpt-5-mini",
+        model_name: str = "gpt-6-luna",
         is_local_llm: bool = False,
     ):
         """
@@ -63,7 +63,11 @@ class AssetNewsGraph:
         self.load_instructions(instructions_yml_file)
         self.load_tools()
         if not is_local_llm:
-            self.llm = ChatOpenAI(model=model_name, temperature=0)
+            self.llm = ChatOpenAI(
+                model=model_name,
+                temperature=0,
+                reasoning_effort="none" if model_name == "gpt-6-luna" else None,
+            )
         else:
             self.llm = ChatOllama(model=model_name, temperature=0)
         return None

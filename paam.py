@@ -315,9 +315,9 @@ def display_portfolio_aggregate() -> None:
         # Asset class distribution pie chart
         if not data_df.empty:
             asset_class_distribution = (
-                data_df.groupby("asset_class")
-                .apply(lambda x: (x["quantity"] * x["buy_price_per_unit"]).sum())
-                .reset_index(name="cost")
+                data_df.assign(cost=data_df["quantity"] * data_df["buy_price_per_unit"])
+                .groupby("asset_class", as_index=False)["cost"]
+                .sum()
             )
             fig, ax = plt.subplots()
             ax.figure.set_size_inches(2, 2)
@@ -358,7 +358,7 @@ def display_portfolio() -> None:
             "current_unit_price",
             "currency",
         ]
-    ]
+    ].copy()
     if st.session_state.get("is_pulse_agent_completed"):
         portfolio_df = populate_portfolio_cols(portfolio_df)
         portfolio_df = clean_currency_formatting(
