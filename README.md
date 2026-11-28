@@ -17,6 +17,16 @@ pip install -r requirements.txt
 2. Define your assets in `/data/my_assets.yml` following the schema provided in the example file `sample_assets.yml`.
 3. App specific config like llm selection, base currency can be configured in `/config/app_config.yml`.
 
+### Auth Setup
+
+Create `.streamlit/secrets.toml` in the project root and fill in your chosen username and a strong, unique password. Git ignores this file.
+
+```toml
+[paam]
+username = ""
+password = ""
+```
+
 ## Quick Start
 
 To run the application locally:
@@ -24,6 +34,8 @@ To run the application locally:
 ```bash
 python -m streamlit run paam.py
 ```
+
+Enter your username and password and select **Sign in**. Use **Sign out** in the sidebar to end the current Streamlit session.
 
 ## Demo
 

@@ -1,5 +1,8 @@
-import yaml
+from base64 import b64encode
+from io import BytesIO
 import random
+
+import yaml
 import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
@@ -7,6 +10,7 @@ from matplotlib import pyplot as plt
 
 from currency_converter import CurrencyConverter, SINGLE_DAY_ECB_URL
 
+from asset_manager.auth import require_sign_in
 from asset_manager.data_models import Asset
 from asset_manager.price_pulse_graph import PricePulseGraph, OverallPricePulseState
 from asset_manager.asset_news_graph import AssetNewsGraph, OverallAssetNewsState
@@ -329,7 +333,14 @@ def display_portfolio_aggregate() -> None:
                 textprops={"fontsize": 8},
             )
             ax.axis("equal")
-            st.pyplot(fig, width="stretch")
+            # Send the chart inside the session instead of publishing a media URL.
+            try:
+                with BytesIO() as image:
+                    fig.savefig(image, format="png", dpi=200, bbox_inches="tight")
+                    encoded_chart = b64encode(image.getvalue()).decode("ascii")
+            finally:
+                plt.close(fig)
+            st.image(f"data:image/png;base64,{encoded_chart}", width="stretch")
 
     st.space(size="small")
 
@@ -678,8 +689,7 @@ def display_fed_watch_result() -> None:
                 + "\n".join(["> " + line for line in impact_lines[1:]])
             )
 
-        st.markdown(
-            f"""
+        st.markdown(f"""
             - ***Current Fed Rate***: {fed_watch_info.current_fed_rate}
             
             \n- ***Next Meeting Date***: {fed_watch_info.next_meeting_date}
@@ -687,8 +697,7 @@ def display_fed_watch_result() -> None:
             \n- ***Expected Rate Change***: {fed_watch_info.expected_rate_change}
             
             \n- ***Impact***:\n> {impact_text}
-            """
-        )
+            """)
 
     with st.expander("📝 See Fed Watch Sources", expanded=False):
         if st.session_state.get("fed_watch_result"):
@@ -702,12 +711,11 @@ def display_fed_watch_result() -> None:
 
 st.set_page_config(page_title="PAAM", layout="wide", page_icon="🤖")
 st.title("PAAM - Personal AI Asset Manager")
+load_dotenv()
+require_sign_in()
 
 # Load page level data into session state if not already loaded
 if st.session_state.get("assets") is None:
-
-    load_dotenv()
-
     try:
         st.session_state["app_config"] = load_app_config()
         st.session_state["converter"] = CurrencyConverter(SINGLE_DAY_ECB_URL)
