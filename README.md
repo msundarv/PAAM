@@ -13,8 +13,8 @@ pip install -r requirements.txt
 
 ## Config
 
-1. Create a `.env` file in the project root directory by copying `.env.example` and adding your required API keys and credentials.
-2. Define your assets in `/data/my_assets.yml` following the schema provided in the example file `sample_assets.yml`.
+1. Use [`.env.example`](.env.example) as the reference for API and tracing variables. Add the settings you use to `.streamlit/secrets.toml` as quoted TOML strings before `[paam]` and `[portfolio]`. Use the same layout in **App settings → Secrets** on Streamlit Community Cloud.
+2. Configure your portfolio using the [portfolio setup](#portfolio-setup) below.
 3. App specific config like llm selection, base currency can be configured in `/config/app_config.yml`.
 
 ### Auth Setup
@@ -25,6 +25,17 @@ Create `.streamlit/secrets.toml` in the project root and fill in your chosen use
 [paam]
 username = ""
 password = ""
+```
+
+### Portfolio Setup
+
+PAAM loads `data/my_assets.yml` when it exists. Use `data/sample_assets.yml` as the schema reference. Alternatively, add a `[portfolio]` section to Streamlit Secrets and set `assets_yaml` to the full YAML contents. 
+
+```toml
+[portfolio]
+assets_yaml = '''
+# Paste the contents of data/my_assets.yml here.
+'''
 ```
 
 ## Quick Start

@@ -5,7 +5,6 @@ import random
 import yaml
 import pandas as pd
 import streamlit as st
-from dotenv import load_dotenv
 from matplotlib import pyplot as plt
 
 from currency_converter import CurrencyConverter, SINGLE_DAY_ECB_URL
@@ -35,31 +34,49 @@ def load_app_config(yml_file_path="config/app_config.yml") -> dict:
     return app_config
 
 
-def load_assets(yml_file_path="data/my_assets.yml") -> pd.DataFrame:
+def load_assets(yml_file_path="data/my_assets.yml") -> pd.DataFrame | None:
     """
-    Load assets from a YAML file and return them as a DataFrame.
+    Load holdings from the local YAML, falling back to Streamlit Secrets.
     Args:
-        yml_file_path (str): The path to the YAML file containing asset data.
+        yml_file_path (str): The path to the YAML file containing asset holdings.
     Returns:
-        pd.DataFrame: A DataFrame containing the asset data.
+        pd.DataFrame | None: A DataFrame containing the asset holdings, or None if no holdings are found.
     """
 
-    assets_yml = None
-    assets_df = None
+    source = str(yml_file_path)
+    try:
+        with open(yml_file_path, encoding="utf-8-sig") as file:
+            assets_text = file.read()
+    except FileNotFoundError:
+        source = "portfolio.assets_yaml in Streamlit Secrets"
+        try:
+            assets_text = st.secrets["portfolio"]["assets_yaml"]
+        except (FileNotFoundError, KeyError, TypeError):
+            raise ValueError(f"Set {source} or create {yml_file_path}.") from None
+        if not isinstance(assets_text, str) or not assets_text.strip():
+            raise ValueError(f"Set {source} to a non-empty YAML string.")
+    except UnicodeError:
+        raise ValueError(f"Save {source} as UTF-8.") from None
 
-    # Load assets from YAML file
-    with open(yml_file_path, "r") as file:
-        assets_yml = yaml.safe_load(file)
+    try:
+        assets_yml = yaml.safe_load(assets_text)
+    except yaml.YAMLError:
+        raise ValueError(f"Invalid holdings YAML in {source}.") from None
 
-    # Convert YAML data to DataFrame if assets_yml is not empty
-    if assets_yml:
-        assets_df = (
-            pd.DataFrame.from_dict(assets_yml, orient="index")
-            .reset_index()
-            .rename(columns={"index": "asset_id"})
+    if assets_yml is None or assets_yml == {}:
+        return None
+    if not isinstance(assets_yml, dict) or not all(
+        isinstance(holding, dict) for holding in assets_yml.values()
+    ):
+        raise ValueError(
+            f"Expected a YAML mapping of asset IDs to holdings in {source}."
         )
 
-    return assets_df
+    return (
+        pd.DataFrame.from_dict(assets_yml, orient="index")
+        .reset_index()
+        .rename(columns={"index": "asset_id"})
+    )
 
 
 def filter_unique_assets(
@@ -713,8 +730,6 @@ def display_fed_watch_result() -> None:
 st.set_page_config(page_title="PAAM", layout="wide", page_icon="🤖")
 st.title("PAAM - Personal AI Asset Manager")
 
-# Load environment variables and require user sign-in
-load_dotenv()
 require_sign_in()
 
 # Load page level data into session state if not already loaded
