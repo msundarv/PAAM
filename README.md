@@ -14,7 +14,7 @@ pip install -r requirements.txt
 ## Config
 
 1. Use [`.env.example`](.env.example) as the reference for API and tracing variables. Add the settings you use to `.streamlit/secrets.toml` as quoted TOML strings before `[paam]` and `[portfolio]`. 
-2. Set your username and password under `[paam]` in `.streamlit/secrets.toml` using the [Auth Setup](#auth-setup) instructions below.
+2. Configure authentication credentials using the [auth setup](#auth-setup) below.
 3. Configure your portfolio using the [portfolio setup](#portfolio-setup) below.
 4. App specific config like llm selection, base currency can be configured in `/config/app_config.yml`.
 
